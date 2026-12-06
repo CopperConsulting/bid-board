@@ -1,0 +1,108 @@
+# Bid Board — Vue.js Business Tool
+
+A bid-board dashboard built by **Copper Consulting Agency** (Baton Rouge, LA)
+as a **business tool first, portfolio piece second**. It is the agency's
+day-to-day board for the real bidding workflow: search, filter, and sort live
+bids by agency, status, kind, and due date. Built and tested locally;
+**not deployed**. It never submits a bid anywhere.
+
+## Live data vs sample data
+
+At startup the app fetches `bids.json` from its public directory:
+
+- **Live mode** — if `bids.json` is present and parses as the ops bid file,
+  the board shows those entries with a visible
+  **"LIVE DATA — N bids"** badge.
+- **Sample mode (offline demo)** — if the file is missing, unreachable, or
+  unusable, the board falls back to the bundled sample data
+  (`src/sampleBids.js`, 8 illustrative bids) with a visible
+  **"SAMPLE DATA (offline demo)"** badge. Sample bids are illustrative only —
+  not real opportunities, clients, or past work.
+
+### Going live
+
+Copy the synced ops bid file into this app's public folder as `bids.json`:
+
+```bash
+cp ~/workspace/ops-seed/app/cli/data/bids.json ~/workspace/portfolio/vue/public/bids.json
+npm run build
+npm run preview
+```
+
+The ops file is a JSON array of entries, each
+`{ agency, due (RFC3339), file, id, kind, notes, status, title, optional priority }`.
+The loader (`src/liveBids.js`) normalises each entry: the due date is taken
+from the RFC3339 date part, the ops status (`target`, `open`, `no-go`,
+`sub-only`, `closed-unknown`) is shown as-is, and kind/notes are shown in the
+table. The ops file has no dollar value, so live rows show "—" for value —
+no value is ever invented.
+
+**The ops file is NOT bundled.** `public/bids.json` is git-ignored
+(`.gitignore`), it is not part of the source, and the production `dist/`
+built without it contains no live bid data (verified in PROOF.md). Remove
+`public/bids.json` to return to sample mode.
+
+## Portal coverage (honest)
+
+| Portal | How its bids reach this board |
+| --- | --- |
+| LaPAC (public, no login) | Live-capable: LaPAC bids in the synced ops `bids.json` are shown in live mode. |
+| BidNet Direct (login required) | Login-gated: the app does **not** log in or fetch from BidNet. Its bids appear only if they are included in an imported ops `bids.json`. |
+| BidExpress (login required) | Login-gated: same as BidNet — via an imported ops `bids.json` only; the app never logs in. |
+| Source Louisiana / SupplierOne (login required) | Login-gated: same — via an imported ops `bids.json` only; the app never logs in. |
+
+In short: the board reads bids from one file, `public/bids.json`. Whatever
+portal a bid came from, it reaches the board through that synced ops file —
+never through a portal login from this app.
+
+## What it does
+
+- Lists bids in a table (ID, title + notes, agency, status, due date, kind, value).
+- Filters by status and agency.
+- Sorts by due date (soonest first / latest first).
+- Keyword search across bid ID, title, agency, and kind.
+- Live/sample badge, so it is always clear whether the rows are real.
+
+## Tech
+
+- Vue 3 + Vite 5 (JavaScript, no TypeScript)
+- No backend, no external services, no login, no bid submission
+
+## How to run it
+
+```bash
+cd portfolio/vue
+npm install
+npm run dev        # dev server, default http://localhost:5173
+```
+
+## How to build it
+
+```bash
+cd portfolio/vue
+npm run build      # outputs to dist/
+npm run preview    # serves the production build, default http://localhost:4173
+```
+
+## Tests
+
+```bash
+npm test           # node:test loader tests against the bundled sample ops fixture (9 entries)
+```
+
+## Proof
+
+See [PROOF.md](./PROOF.md) for the actual terminal output of `npm test`
+(loader tests against the bundled sample fixture), `npm install`, `npm run build`,
+and the `curl` checks against the preview server — both with a sample
+`bids.json` dropped into `public/` (live mode, 9 sample bids served) and without
+it (sample fallback).
+
+## Future repo
+
+Planned home for this product if/when published to GitHub under the
+Copper Consulting organization (never a personal account):
+`github.com/CopperConsulting/bid-board` — its own per-language repo.
+The hub repo linking all portfolio products is
+`github.com/CopperConsulting/portfolio`. Nothing has been pushed;
+everything is local.
