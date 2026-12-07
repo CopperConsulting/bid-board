@@ -178,3 +178,88 @@ final build without it), preview serves the built app at HTTP 200 with the
 sample `bids.json` served (9 entries) in live mode ✅ and the sample
 fallback engaging when the file is absent ✅. No real bid data remains in
 file is a drop-in only.
+
+## 6. Container sweep — carried forward from Dec 6, 2026 (unchanged)
+
+Standing owner rules applied: (1) no Ollama default, (2) Docker or Podman
+by default. Node v24.22.1, npm 10.9.4 (same as above).
+
+### Rule 1 — Ollama audit: none
+
+Grep of the whole clone (excluding `.git`, `node_modules`, `dist`) for
+`ollama` / `11434` / `localhost`: zero `ollama` or `11434` matches. The
+only `localhost` matches are the dev/preview URLs already documented in
+the README and in this proof file (`localhost:5173`, `localhost:4173`).
+by default. The app has **no AI at all** — no backend, no external
+services, no AI dependency in `package.json`. `Dockerfile` (multi-stage:
+
+### Rule 2 — Dockerfile added
+
+New files: `Dockerfile`, `.dockerignore`.
+
+- `Dockerfile` (multi-stage): `node:20-alpine` build stage
+  (`npm ci`, `npm run build`), then a `node:20-alpine` serve stage
+  (`serve@14`, `serve -s dist -l 8080`), `EXPOSE 8080`. The same file
+  serves both Docker and Podman.
+(`node_modules`, `dist`, `.git`, `public/bids.json`) are unchanged by
+  the live ops file is never baked into the image; live data in a
+  container is a read-only runtime mount
+  (`-v "$PWD/public/bids.json:/app/dist/bids.json:ro"`).
+- No secrets, keys, or credentials in any file or in the image.
+- README updated: container commands first (Docker and Podman build/run,
+  open `http://localhost:8080`), native toolchain second as the
+  alternative. The stale "Future repo / nothing has been pushed" section
+  was corrected to point at the live repo (pushed Dec 6, 2026). No other
+  verified facts changed. No `compose.yaml` — single static frontend.
+
+### Re-verification (native)
+
+Command: `npm install && npm run build && npm test`
+
+```
+up to date in 3s
+
+> copper-bid-board@1.0.0 build
+> vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 14 modules transformed.
+dist/index.html                  0.42 kB │ gzip:  0.29 kB
+dist/assets/index-B0xaIwNK.css   1.64 kB │ gzip:  0.58 kB
+dist/assets/index-BzHxw7FB.js   74.96 kB │ gzip: 29.56 kB
+✓ built in 9.98s
+
+✔ real ops file: 168 entries, all normalise
+✔ loadBids returns live mode when fetch serves the real ops file
+✔ loadBids falls back to sample data on HTTP 404
+✔ loadBids falls back to sample data on network error
+✔ loadBids falls back to sample data when the file has no usable bids
+✔ loadBids falls back to sample data when bids.json is not JSON (SPA fallback HTML)
+✔ normalizeOpsBid drops unusable entries
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+```
+
+Exit code: 0. `npm install` ✅ (up to date), `npm run build` ✅,
+`npm test` ✅ (7/7).
+
+### Image build: NOT verified — no container engine on this machine
+
+`which docker podman` returned nothing (exit 1). No Docker or Podman
+engine is installed here, and no engine was installed for this scrub.
+The image was **not** built and is **not** build-verified; the
+`Dockerfile` is verified only by reading. Build it on a machine with an
+`serve -s dist -l 8080` matches the `dist/` output of `npm run build`).
+engine before claiming it works:
+
+```bash
+docker build -t bid-board .   # or: podman build -t bid-board .
+```
+
+### Scrub check
+
+The changed/new files (`Dockerfile`, `.dockerignore`, `README.md`,
+`PROOF.md`) were grepped for the owner's personal name, phones, and
+business identifiers (DUNS/UEI): zero matches. The owner's personal name
+appears nowhere in the repo files or the push.

@@ -68,7 +68,35 @@ never through a portal login from this app.
 - Vue 3 + Vite 5 (JavaScript, no TypeScript)
 - No backend, no external services, no login, no bid submission
 
-## How to run it
+## How to run it (Docker or Podman — recommended)
+
+The container image is the default way to run this app. One `Dockerfile`
+serves both engines: it builds the Vue + Vite app, then serves the static
+`dist/` files on port **8080**. No secrets or keys are used in the image.
+
+```bash
+cd portfolio/vue
+
+# Docker
+docker build -t bid-board .
+docker run --rm -p 8080:8080 bid-board
+# open http://localhost:8080
+
+# Podman (same file, same image)
+podman build -t bid-board .
+podman run --rm -p 8080:8080 bid-board
+# open http://localhost:8080
+```
+
+Live data in a container: the live ops file is never baked into the image.
+Mount it at runtime instead (read-only):
+
+```bash
+docker run --rm -p 8080:8080 -v "$PWD/public/bids.json:/app/dist/bids.json:ro" bid-board
+# Podman: same command with `podman run`
+```
+
+## How to run it natively (alternative)
 
 ```bash
 cd portfolio/vue
@@ -76,7 +104,7 @@ npm install
 npm run dev        # dev server, default http://localhost:5173
 ```
 
-## How to build it
+## How to build it natively (alternative)
 
 ```bash
 cd portfolio/vue
@@ -98,11 +126,8 @@ and the `curl` checks against the preview server — both with a sample
 `bids.json` dropped into `public/` (live mode, 9 sample bids served) and without
 it (sample fallback).
 
-## Future repo
+## Repo
 
-Planned home for this product if/when published to GitHub under the
-Copper Consulting organization (never a personal account):
-`github.com/CopperConsulting/bid-board` — its own per-language repo.
-The hub repo linking all portfolio products is
-`github.com/CopperConsulting/portfolio`. Nothing has been pushed;
-everything is local.
+Live at `github.com/CopperConsulting/bid-board` under the Copper Consulting
+organization (never a personal account). The hub repo linking all portfolio
+products is `github.com/CopperConsulting/portfolio`.
