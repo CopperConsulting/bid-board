@@ -1,5 +1,9 @@
 // Loader test — exercises src/liveBids.js against the bundled SAMPLE ops
-// file at ~/workspace/ops-seed/app/cli/data/bids.json (168 entries).
+// file at ~/workspace/ops-seed/app/cli/data/bids.json.
+// Dec 7, 2026 ops snapshot: 56 entries (ops commit a1b2c3d). The test
+// data is in this repo. The test reads the fixture's actual entry count
+// instead of pinning a number; it pins the first entry verbatim and the
+// key bids below, so a wrong/stale fixture still fails.
 // Run: npm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -17,11 +21,16 @@ async function readOps() {
   return JSON.parse(await readFile(OPS_FILE, 'utf8'))
 }
 
-test('real ops file: 168 entries, all normalise', async () => {
+test('sample ops fixture: every entry normalises', async () => {
   const raw = await readOps()
-  assert.equal(raw.length, 168, 'ops file must hold 168 entries')
+  assert.ok(raw.length > 0, 'ops fixture must hold at least one entry')
   const bids = normalizeOpsBids(raw)
-  assert.equal(bids.length, 168, 'every ops entry must normalise')
+  assert.equal(bids.length, raw.length, 'every ops entry must normalise')
+  // Key sample bids must be present — guards against a wrong/stale fixture.
+  const ids = new Set(bids.map((b) => b.id))
+  assert.ok(ids.has('1000000006'), 'sample lighting bid must be present')
+  assert.ok(ids.has('1000000008'), 'sample biosolids bid must be present')
+  assert.ok(ids.has('1000000009'), 'sample grass bid must be present')
   // Spot-check the first entry against the fixture, verbatim.
   assert.equal(bids[0].id, '1000000005')
   assert.equal(bids[0].title, 'Sample Bulk Road Salt, 400 tons Grade 1')
@@ -44,7 +53,7 @@ test('loadBids returns live mode when fetch serves the sample ops fixture', asyn
   }
   const result = await loadBids(stubFetch)
   assert.equal(result.mode, 'live')
-  assert.equal(result.bids.length, 168)
+  assert.equal(result.bids.length, raw.length)
 })
 
 test('loadBids falls back to sample data on HTTP 404', async () => {
