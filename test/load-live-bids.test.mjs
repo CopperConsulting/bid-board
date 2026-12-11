@@ -1,6 +1,6 @@
 // Loader test — exercises src/liveBids.js against the bundled SAMPLE ops
-// file at ~/workspace/ops-seed/app/cli/data/bids.json.
-// Dec 7, 2026 ops snapshot: 56 entries (ops commit a1b2c3d). The test
+// fixture at test/sampleOpsBids.json. All bid IDs, agencies, titles,
+// prices, and dates in the fixture are invented sample data — no real bid
 // data is in this repo. The test reads the fixture's actual entry count
 // instead of pinning a number; it pins the first entry verbatim and the
 // key bids below, so a wrong/stale fixture still fails.
@@ -14,7 +14,7 @@ import { normalizeOpsBid, normalizeOpsBids, loadBids, LIVE_BIDS_URL } from '../s
 
 const OPS_FILE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '../../../ops-seed/app/cli/data/bids.json',
+  'sampleOpsBids.json',
 )
 
 async function readOps() {

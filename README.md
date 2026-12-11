@@ -8,23 +8,15 @@ bids by agency, status, kind, and due date. Built and tested locally;
 
 ### Data status — Dec 10, 2026 (sample data only)
 
-The ops pipeline (CopperConsulting/sample-data, commit
-`a1b2c3d`) is now **56 entries**, superseding the Dec 6 figure of 168
-entries. Key live items: TRDA lighting 1000000006 due Dec 7, 11:59pm CT
-— Northgate Supply quote $12,450, conditional go; biosolids 1000000008 due Dec 8,
-2pm — trust email sent, Sample Environmental Co. top sub, bid only if sub
-under $58/ton; grass 1000000009 due Dec 15, open; diesel meters
-1000000023 due Dec 9, target/conditional — no supplier reply yet; pharma
-1000000025 due Dec 17, open; tobacco 1000000024 due Dec 16, target;
-vegetative debris 1000000022 due Dec 17, open. No-go: mud jack 1000000026,
-Kenner grass 1000000021 (Dec 22), voting-machine hauling
-1000000020 (Dec 18), library courier 1000000028 (Dec 28,
-no-go on current facts). TRDA bulk salt 1000000027 (Dec 17, Harvest Salt Co.
-acknowledgement only) is NOT in the 56-entry ops file and is not counted
+This repo ships **sample data only**. An earlier Dec 7 pipeline summary
+(real bid IDs, supplier quotes, and internal notes) was removed on
+Dec 10, 2026 and replaced with invented sample data: the bundled sample
 bids (`src/sampleBids.js`, 8 illustrative bids) and the loader-test
-fictional by design and unchanged; the live ops file is never bundled —
-it is loaded at runtime from `public/bids.json` (git-ignored), not
-shipped in the repo.
+fixture (`test/sampleOpsBids.json`, 9 illustrative entries) are fictional
+by design. No real bid, supplier, price, or date appears in this repo.
+Live mode still works the same way — drop an ops-format `bids.json` into
+`public/` at runtime (see "Going live" below) — but no live file is
+bundled, committed, or shipped here.
 
 ## Live data vs sample data
 
